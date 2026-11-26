@@ -1,10 +1,49 @@
 [gd_scene format=3 uid="uid://7i4tbhranf1q"]
 
 [ext_resource type="PackedScene" uid="uid://dkxgf5ykudbxe" path="res://Scenes/player.tscn" id="1_7nsnn"]
+[ext_resource type="Shader" uid="uid://c5pq8xtk62i1j" path="res://Shaders/majora_sky.gdshader" id="1_tapqp"]
+[ext_resource type="PackedScene" uid="uid://bb3tq1pjqb0ab" path="res://Scenes/UI.tscn" id="2_yfgh5"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_2mcq0"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_khltt"]
+noise = SubResource("FastNoiseLite_2mcq0")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bmadg"]
+shader = ExtResource("1_tapqp")
+shader_parameter/top_color = Color(0.1764706, 0.24313726, 0.32941177, 1)
+shader_parameter/horizon_color = Color(0.56078434, 0.38431373, 0.4862745, 1)
+shader_parameter/cloud_color = Color(0.95, 0.65, 0.72, 1)
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_khltt")
+shader_parameter/cloud_scale = 0.15
+shader_parameter/stretch = 3.0
+shader_parameter/cloud_cover = 0.5
+shader_parameter/cloud_softness = 0.15
+shader_parameter/cloud_speed = 0.005
+
+[sub_resource type="Sky" id="Sky_xw4tk"]
+sky_material = SubResource("ShaderMaterial_bmadg")
+
+[sub_resource type="Environment" id="Environment_khltt"]
+background_mode = 2
+sky = SubResource("Sky_xw4tk")
+tonemap_mode = 2
+glow_enabled = true
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_i3nyy"]
 
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_2mcq0"]
+data = PackedVector3Array(1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0, -1, 1, 0, -1)
+
 [node name="SkyboxTest" type="Node3D" unique_id=1367775793]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1138853735]
+environment = SubResource("Environment_khltt")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=641108669]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
 
 [node name="Player" parent="." unique_id=1001349575 instance=ExtResource("1_7nsnn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -12,3 +51,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2067664715]
 transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
 mesh = SubResource("PlaneMesh_i3nyy")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D" unique_id=1792727388]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/StaticBody3D" unique_id=1446962364]
+shape = SubResource("ConcavePolygonShape3D_2mcq0")
+
+[node name="UI" parent="." unique_id=749720162 instance=ExtResource("2_yfgh5")]
