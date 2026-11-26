@@ -425,7 +425,9 @@ func _get(key: StringName):
 	
 	elif key == &"cast_shadow":
 		return _cast_shadow_setting
-	
+
+	return null
+
 
 func _set(key: StringName, value):
 	if key == &"data_directory":
@@ -483,10 +485,12 @@ func _set(key: StringName, value):
 			_collider.set_collision_mask(value)
 
 	elif key == &"render_layers":
-		return set_render_layer_mask(value)
+		set_render_layer_mask(value)
 
 	elif key == &"cast_shadow":
 		set_cast_shadow(value)
+
+	return false
 
 
 func get_texture_set() -> HTerrainTextureSet:
@@ -524,7 +528,8 @@ func set_shader_param(param_name: String, v):
 
 func set_render_layer_mask(mask: int):
 	_render_layer_mask = mask
-	_for_all_chunks(HT_SetRenderLayerMaskAction.new(mask))
+	if is_inside_tree():
+		_for_all_chunks(HT_SetRenderLayerMaskAction.new(mask))
 
 
 func get_render_layer_mask() -> int:
@@ -535,7 +540,8 @@ func set_cast_shadow(setting: int):
 	if setting == _cast_shadow_setting:
 		return
 	_cast_shadow_setting = setting
-	_for_all_chunks(HT_SetCastShadowSettingAction.new(setting))
+	if is_inside_tree():
+		_for_all_chunks(HT_SetCastShadowSettingAction.new(setting))
 
 
 func get_cast_shadow() -> int:
